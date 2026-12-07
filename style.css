@@ -238,6 +238,32 @@ address { font-style: normal; }
   .ueber-uns { grid-template-columns: 1fr 1fr; }
 }
 
+/* ===== Phones: smaller text on the video so more of the video is visible ===== */
+@media (max-width: 600px) {
+  .hero-text {
+    padding: 20px 16px;
+  }
+
+  .hero .slogan {
+    font-size: 21px;
+  }
+
+  .hero .einleitung {
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  .hero .knoepfe {
+    margin-top: 14px;
+    gap: 8px;
+  }
+
+  .hero .knopf {
+    min-height: 44px;
+    padding: 8px 16px;
+    font-size: 15px;
+  }
+}
 /* ==========================================================
    MENU (Speisekarte) – added for the full menu
    ========================================================== */
