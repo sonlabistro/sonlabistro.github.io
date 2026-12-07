@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+ 
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SONLA BISTRO – Vietnamesisches Familienbistro in Berlin</title>
+  <meta name="description" content="Vietnamesisches Familienbistro in Berlin seit 2002. Speisekarte mit Allergenangaben, Mittagsangebot, Abholung und Lieferung.">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== TOP BAR: name + navigation ===== -->
+  <header class="kopf">
+    <div class="innen kopf-innen">
+      <div class="marke"> 
+        <p class="unterzeile">Familienbistro · seit 2002</p>
+      </div>
+      <a class="logo" href="#home">SONLA BISTRO</a>
+      <nav aria-label="Hauptmenü">
+        <ul class="navigation">
+          <li><a href="#home">Home</a></li>
+          <li><a href="#menu">Speisekarte</a></li>
+          <li><a href="#about">Über uns</a></li>
+          <li><a href="#kontakt">Kontakt</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ===== 1. HOME ===== -->
+       <section id="home" class="innen abschnitt">
+     
+      <h1 class="titel">Sonla Bistro</h1>
+  
+      <div class="hero">
+        <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="bilder/raum-1-abend.jpg" aria-hidden="true">
+          <source src="bilder/cover-video.mp4" type="video/mp4">
+        </video>
+        <div class="hero-text">
+          <p class="slogan">Vietnamesische Küche. Mit Liebe gemacht.</p>
+          <p class="einleitung">Ein herzliches Familienbistro in Berlin. Bei uns wird jeden Tag frisch gekocht! Sei es für einen schnellen Mittagstisch oder ein gemütliches Abendessen.</span></p>
+          <div class="knoepfe">
+            <a class="knopf knopf-rot" href="#menu">Zur Speisekarte</a>
+            <a class="knopf knopf-linie" href="#kontakt">So finden Sie uns</a>
+          </div>
+        </div>
+      </div>
+
+                  <!-- Fotos (Tag/Abend) -->
+      <div class="galerie">
+        <div class="tageszeit" role="group" aria-label="Fotos am Tag oder am Abend">
+          <button type="button" data-zeit="tag" aria-pressed="false">Tag</button>
+          <button type="button" data-zeit="abend" aria-pressed="true">Abend</button>
+        </div>
+
+        <div class="foto-raster"></div>
+      </div>
+      
+      <div class="grossansicht" hidden>
+        <button type="button" class="gross-zu" aria-label="Schließen">×</button>
+        <button type="button" class="gross-pfeil links" aria-label="Vorheriges Foto">‹</button>
+        <img class="gross-bild" src="" alt="">
+        <button type="button" class="gross-pfeil rechts" aria-label="Nächstes Foto">›</button>
+      </div>
+
+      <script>
+        (function () {
+          /* Which photos belong to day and evening. */
+          var FOTOS = {
+            tag:   ['raum-1-tag.jpg', 'raum-2-tag.jpg', 'raum-3-tag.jpg', 'raum-4-tag.jpg'],
+            abend: ['raum-1-abend.jpg', 'raum-2-abend.jpg', 'raum-3-abend.jpg', 'raum-4-abend.jpg']
+          };
+          var VIDEO = { tag: 'cover-video-tag.mp4', abend: 'cover-video.mp4' };
+
+          var spur = document.querySelector('.foto-raster');
+          var knoepfe = document.querySelectorAll('.tageszeit button');
+          var video = document.querySelector('.hero-video');
+          var gross = document.querySelector('.grossansicht');
+          var grossBild = document.querySelector('.gross-bild');
+          var aktuell = [];
+          var nr = 0;
+
+          function zeige(zeit) {
+            aktuell = FOTOS[zeit];
+            spur.innerHTML = '';
+            aktuell.forEach(function (datei, i) {
+              var img = document.createElement('img');
+              img.src = 'bilder/' + datei;
+              img.alt = 'Unser Bistro – Ansicht ' + (i + 1);
+              img.loading = 'lazy';
+              img.addEventListener('click', function () { oeffne(i); });
+              spur.appendChild(img);
+            });
+            if (video) {
+              video.src = 'bilder/' + VIDEO[zeit];
+              video.poster = 'bilder/' + aktuell[0];
+              video.play().catch(function () {});
+            }
+            knoepfe.forEach(function (k) {
+              k.setAttribute('aria-pressed', k.dataset.zeit === zeit ? 'true' : 'false');
+            });
+          }
+
+          /* Big view */
+          function setze(i) {
+            nr = (i + aktuell.length) % aktuell.length;
+            grossBild.src = 'bilder/' + aktuell[nr];
+            grossBild.alt = 'Unser Bistro – Ansicht ' + (nr + 1);
+          }
+          function oeffne(i) {
+            setze(i);
+            gross.hidden = false;
+            document.body.style.overflow = 'hidden';
+          }
+          function schliesse() {
+            gross.hidden = true;
+            document.body.style.overflow = '';
+          }
+          document.querySelector('.gross-zu').addEventListener('click', schliesse);
+          document.querySelector('.gross-pfeil.links').addEventListener('click', function () { setze(nr - 1); });
+          document.querySelector('.gross-pfeil.rechts').addEventListener('click', function () { setze(nr + 1); });
+          gross.addEventListener('click', function (e) { if (e.target === gross) { schliesse(); } });
+          document.addEventListener('keydown', function (e) {
+            if (gross.hidden) { return; }
+            if (e.key === 'Escape') { schliesse(); }
+            if (e.key === 'ArrowLeft') { setze(nr - 1); }
+            if (e.key === 'ArrowRight') { setze(nr + 1); }
+          });
+          /* Swipe on the phone */
+          var startX = null;
+          gross.addEventListener('touchstart', function (e) { startX = e.touches[0].clientX; });
+          gross.addEventListener('touchend', function (e) {
+            if (startX === null) { return; }
+            var weg = e.changedTouches[0].clientX - startX;
+            if (weg > 50) { setze(nr - 1); }
+            if (weg < -50) { setze(nr + 1); }
+            startX = null;
+          });
+
+          knoepfe.forEach(function (k) {
+            k.addEventListener('click', function () { zeige(k.dataset.zeit); });
+          });
+
+          /* Start with day or evening depending on the visitor's time (6–17 Uhr = Tag) */
+          var stunde = new Date().getHours();
+          zeige(stunde >= 6 && stunde < 17 ? 'tag' : 'abend');
+        })();
+      </script>
+      <script>document.querySelector('.hero').appendChild(document.querySelector('.tageszeit'));</script>
+
+    </section>
+
+    <!-- ===== 2. MENU (Speisekarte) ===== -->
+  
+    <section id="menu" class="hintergrund-creme">
+      <div class="innen abschnitt">
+        <p class="ueberschrift-klein">Speisekarte</p>
+        <h2>Unsere Gerichte</h2>
+        <p class="einleitung">Alle Preise in Euro inklusive Mehrwertsteuer. <span class="en" lang="en">All prices in euros including VAT.</span></p>
+
+        <p class="einleitung">Die Buchstaben hinter den Gerichten zeigen die Allergene – tippen Sie darauf oder sehen Sie unten nach. <span class="en" lang="en">The letters after each dish show the allergens – tap them or see the list below.</span></p>
+
+        <!-- Lunch offer -->
+        <div class="karte mittag">
+          <h3>Mittagsangebot <span class="en" lang="en">Lunch offer</span></h3>
+          <p>Montag bis Freitag 11:00 bis 15:00 Uhr (außer an Feiertagen): Zu jedem Hauptgericht ist eine sauer-scharfe Suppe inklusive.<br>
+          <span class="en" lang="en">Monday to Friday 11am till 3pm (except public holidays): a hot and sour soup is included with every main dish.</span></p>
+        </div>
+
+        <!-- Quick links to the categories -->
+        <nav class="kategorie-links" aria-label="Kategorien der Speisekarte">
+          <a href="#k-vorsuppen">Vorsuppen</a>
+          <a href="#k-vorspeisen">Vorspeisen</a>
+          <a href="#k-salate">Salate</a>
+          <a href="#k-suppen">Suppen</a>
+          <a href="#k-reisnudeln">Reisnudeln</a>
+          <a href="#k-nudeln">Nudeln</a>
+          <a href="#k-gebratener-reis">Gebratener Reis</a>
+          <a href="#k-mit-reis">Gerichte mit Reis</a>
+          <a href="#k-lieblingsgerichte">Lieblingsgerichte</a>
+          <a href="#k-heisse-pfanne">Heiße Pfanne</a>
+          <a href="#k-dessert">Dessert</a>
+        </nav>
+
+        <!-- ----- Vorsuppen ----- -->
+        <div class="kategorie" id="k-vorsuppen">
+          <h3>Vorsuppen <span class="en" lang="en">Small soups</span></h3>
+          <ul class="gerichte-liste">
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">01</span>
+                <div class="gericht-text">
+                  <strong>Eierblumensuppe<span class="codes"><span class="code" tabindex="0" data-wort="Eier" aria-label="Eier">C</span></span></strong>
+                  <span class="en" lang="en">Eggflower soup</span>
+                </div>
+                <span class="betrag">3,00 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">02</span>
+                <div class="gericht-text">
+                  <strong>Peking-Suppe sauer-scharf<span class="codes"><span class="code" tabindex="0" data-wort="Eier" aria-label="Eier">C</span></span></strong>
+                  <span class="en" lang="en">Peking soup, sour and spicy</span>
+                </div>
+                <span class="betrag">3,00 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">03</span>
+                <div class="gericht-text">
+                  <strong>Hühnersuppe</strong>
+                  <span class="de">mit Spargel und Champignons</span>
+                  <span class="en" lang="en">Chicken soup with asparagus and mushrooms</span>
+                </div>
+                <span class="betrag">3,90 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">04</span>
+                <div class="gericht-text">
+                  <strong>Gemüsesuppe</strong>
+                  <span class="de">mit Glasnudeln</span>
+                  <span class="en" lang="en">Vegetable soup with glass noodles</span>
+                </div>
+                <span class="betrag">3,90 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">05</span>
+                <div class="gericht-text">
+                  <strong>Currysuppe „Soto“</strong>
+                  <span class="de">mit speziellem indonesischen Hühnerfleisch</span>
+                  <span class="en" lang="en">Curry soup “Soto” with special Indonesian chicken</span>
+                </div>
+                <span class="betrag">3,90 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">06</span>
+                <div class="gericht-text">
+                  <strong>Wan-Tan-Suppe<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span><span class="code" tabindex="0" data-wort="Eier" aria-label="Eier">C</span></span></strong>
+                  <span class="en" lang="en">Wonton soup</span>
+                </div>
+                <span class="betrag">3,90 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">07</span>
+                <div class="gericht-text">
+                  <strong>Kung-Fu-Suppe</strong>
+                  <span class="de">mit Hühnerfleisch-„Tsa-Soi“ und Bambus (scharf)</span>
+                  <span class="en" lang="en">Kung Fu soup with chicken “Tsa-Soi” and bamboo (spicy)</span>
+                </div>
+                <span class="betrag">3,90 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">08</span>
+                <div class="gericht-text">
+                  <strong>Krebssuppe<span class="codes"><span class="code" tabindex="0" data-wort="Krebstiere" aria-label="Krebstiere">B</span></span></strong>
+                  <span class="de">mit Bambus und chinesischen Pilzen</span>
+                  <span class="en" lang="en">Crab soup with bamboo and Chinese mushrooms</span>
+                </div>
+                <span class="betrag">3,90 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">10</span>
+                <div class="gericht-text">
+                  <strong>Tom Kah Gai Garnelensuppe<span class="codes"><span class="code" tabindex="0" data-wort="Krebstiere" aria-label="Krebstiere">B</span></span></strong>
+                  <span class="de">Hühnerfleisch oder Tofu mit Zitronengras, Zitronenblatt und Champignons in Kokosmilchsuppe (leicht scharf)</span>
+                  <span class="en" lang="en">Tom Kah Gai shrimp soup: chicken or tofu with lemongrass, lemon leaf and mushrooms in coconut milk soup (slightly spicy)</span>
+                </div>
+                <span class="betrag">4,50 €</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- ----- Vorspeisen ----- -->
+        <div class="kategorie" id="k-vorspeisen">
+          <h3>Vorspeisen <span class="en" lang="en">Starters</span></h3>
+          <ul class="gerichte-liste">
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">11</span>
+                <div class="gericht-text">
+                  <strong>Nem Chay – Frühlingsrolle<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span></span></strong>
+                  <span class="de">Mini-Frühlingsrollen (6 Stück, vegetarisch) mit Süß-Sauer-Soße</span>
+                  <span class="en" lang="en">Nem Chay mini spring rolls (6 pieces, vegetarian) with sweet and sour sauce</span>
+                </div>
+                <span class="betrag">3,50 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">12</span>
+                <div class="gericht-text">
+                  <strong>Nem Chiên – Frühlingsrolle</strong>
+                  <span class="de">2 Stück (groß) mit Schweinefleisch, Gemüse und traditioneller Sauce</span>
+                  <span class="en" lang="en">Nem Chiên spring rolls, 2 pieces (large) with pork, vegetables and traditional sauce</span>
+                </div>
+                <span class="betrag">4,50 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">13</span>
+                <div class="gericht-text">
+                  <strong>Krupuk (Krabbenchips)<span class="codes"><span class="code" tabindex="0" data-wort="Krebstiere" aria-label="Krebstiere">B</span></span></strong>
+                  <span class="en" lang="en">Krupuk (crab chips)</span>
+                </div>
+                <span class="betrag">2,50 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">14</span>
+                <div class="gericht-text">
+                  <strong>Gebackener Wan-Tan<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span><span class="code" tabindex="0" data-wort="Eier" aria-label="Eier">C</span></span></strong>
+                  <span class="de">mit süß-saurer Sauce</span>
+                  <span class="en" lang="en">Baked wontons with sweet and sour sauce</span>
+                </div>
+                <span class="betrag">3,90 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">15</span>
+                <div class="gericht-text">
+                  <strong>Hühnerfleisch<span class="codes"><span class="code" tabindex="0" data-wort="Erdnüsse" aria-label="Erdnüsse">E</span></span></strong>
+                  <span class="de">mit Erdnuss-Sauce</span>
+                  <span class="en" lang="en">Chicken with peanut sauce</span>
+                </div>
+                <span class="betrag">4,90 €</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- ----- Salate ----- -->
+        <div class="kategorie" id="k-salate">
+          <h3>Salate <span class="en" lang="en">Salads</span></h3>
+          <ul class="gerichte-liste">
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">16</span>
+                <div class="gericht-text">
+                  <strong>Gemüsesalat</strong>
+                  <span class="en" lang="en">Vegetable salad</span>
+                </div>
+                <span class="betrag">3,90 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">17</span>
+                <div class="gericht-text">
+                  <strong>Sojabohnensalat<span class="codes"><span class="code" tabindex="0" data-wort="Soja" aria-label="Soja">F</span></span></strong>
+                  <span class="en" lang="en">Soybean salad</span>
+                </div>
+                <span class="betrag">3,90 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">18</span>
+                <div class="gericht-text">
+                  <strong>Tomatensalat</strong>
+                  <span class="en" lang="en">Tomato salad</span>
+                </div>
+                <span class="betrag">3,90 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">19</span>
+                <div class="gericht-text">
+                  <strong>Sommerrolle<span class="codes"><span class="code" tabindex="0" data-wort="Fisch" aria-label="Fisch">D</span><span class="code" tabindex="0" data-wort="Erdnüsse" aria-label="Erdnüsse">E</span></span></strong>
+                  <span class="de">2 Stück, mit frischem Salat gefüllt, serviert mit Fischsauce. Wahlweise mit:</span>
+                  <span class="en" lang="en">Summer rolls: 2 pieces filled with fresh salad, served with fish sauce. Choice of:</span>
+                </div>
+                <span class="betrag">4,50 €</span>
+              </div>
+              <ul class="varianten">
+                <li><span class="buchstabe">a</span> <span class="v-name">Hühnerfleisch <span class="en" lang="en">chicken meat</span></span></li>
+                <li><span class="buchstabe">b</span> <span class="v-name">Großgarnelen<span class="codes"><span class="code" tabindex="0" data-wort="Krebstiere" aria-label="Krebstiere">B</span></span> <span class="en" lang="en">king prawns</span></span></li>
+                <li><span class="buchstabe">c</span> <span class="v-name">Tofu<span class="codes"><span class="code" tabindex="0" data-wort="Soja" aria-label="Soja">F</span></span> <span class="en" lang="en">tofu</span></span></li>
+              </ul>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">20</span>
+                <div class="gericht-text">
+                  <strong>Gỏi Miến Gà Hoặc Bò Salat (groß)<span class="codes"><span class="code" tabindex="0" data-wort="Fisch" aria-label="Fisch">D</span></span></strong>
+                  <span class="de">mit Glasnudeln, frischem Gemüse und Fischsauce. Wahlweise mit:</span>
+                  <span class="en" lang="en">Gỏi Miến Gà Hoặc Bò salad (large) with glass noodles, fresh vegetables and fish sauce. Choice of:</span>
+                </div>
+                <span class="betrag">9,90 €</span>
+              </div>
+              <ul class="varianten">
+                <li><span class="buchstabe">a</span> <span class="v-name">Hühnerfleischstreifen <span class="en" lang="en">chicken strips</span></span></li>
+                <li><span class="buchstabe">b</span> <span class="v-name">Rindfleisch <span class="en" lang="en">beef</span></span></li>
+                <li><span class="buchstabe">c</span> <span class="v-name">Tofu<span class="codes"><span class="code" tabindex="0" data-wort="Soja" aria-label="Soja">F</span></span> <span class="en" lang="en">tofu</span></span></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+
+        <!-- ----- Suppen (große Schale) ----- -->
+        <div class="kategorie" id="k-suppen">
+          <h3>Suppen (große Schale) <span class="en" lang="en">Soups (large bowl)</span></h3>
+          <ul class="gerichte-liste">
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">21</span>
+                <div class="gericht-text">
+                  <strong>Phở</strong>
+                  <span class="de">Traditionelle vietnamesische Reisbandnudelsuppe mit Sojasprossen, Zwiebeln, Frühlingszwiebeln, Koriander …</span>
+                  <span class="en" lang="en">Traditional Vietnamese rice noodle soup with bean sprouts, onions, spring onions, coriander …</span>
+                </div>
+              </div>
+              <ul class="varianten">
+                <li><span class="buchstabe">a</span> <span class="v-name">Tofu<span class="codes"><span class="code" tabindex="0" data-wort="Soja" aria-label="Soja">F</span></span> <span class="en" lang="en">tofu</span></span> <span class="betrag">10,00 €</span></li>
+                <li><span class="buchstabe">b</span> <span class="v-name">Hühnerfleisch <span class="en" lang="en">chicken meat</span></span> <span class="betrag">10,50 €</span></li>
+                <li><span class="buchstabe">c</span> <span class="v-name">Rindfleisch <span class="en" lang="en">beef</span></span> <span class="betrag">11,00 €</span></li>
+                <li><span class="buchstabe">d</span> <span class="v-name">Großgarnelen<span class="codes"><span class="code" tabindex="0" data-wort="Krebstiere" aria-label="Krebstiere">B</span></span> <span class="en" lang="en">king prawns</span></span> <span class="betrag">12,00 €</span></li>
+              </ul>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">22</span>
+                <div class="gericht-text">
+                  <strong>Miến Nước Glasnudelsuppe</strong>
+                  <span class="de">Glasnudeln, verschiedenes Gemüse, Sojasprossen, Röstzwiebeln …</span>
+                  <span class="en" lang="en">Glass noodle soup with various vegetables, bean sprouts, fried onions …</span>
+                </div>
+              </div>
+              <ul class="varianten">
+                <li><span class="buchstabe">a</span> <span class="v-name">Tofu<span class="codes"><span class="code" tabindex="0" data-wort="Soja" aria-label="Soja">F</span></span> <span class="en" lang="en">tofu</span></span> <span class="betrag">10,00 €</span></li>
+                <li><span class="buchstabe">b</span> <span class="v-name">Hühnerfleisch <span class="en" lang="en">chicken meat</span></span> <span class="betrag">10,50 €</span></li>
+                <li><span class="buchstabe">c</span> <span class="v-name">Rindfleisch <span class="en" lang="en">beef</span></span> <span class="betrag">11,00 €</span></li>
+                <li><span class="buchstabe">d</span> <span class="v-name">Großgarnelen<span class="codes"><span class="code" tabindex="0" data-wort="Krebstiere" aria-label="Krebstiere">B</span></span> <span class="en" lang="en">king prawns</span></span> <span class="betrag">12,00 €</span></li>
+                <li><span class="buchstabe">e</span> <span class="v-name">Ente kross<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span></span> <span class="en" lang="en">crispy duck</span></span> <span class="betrag">12,00 €</span></li>
+              </ul>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">23</span>
+                <div class="gericht-text">
+                  <strong>Udon-Nudelsuppe<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span></span></strong>
+                  <span class="de">Japanische dicke Nudeln in Suppe mit Gemüse, Frühlingszwiebeln, Koriander …</span>
+                  <span class="en" lang="en">Udon noodle soup (thick Japanese noodles) with vegetables, spring onions, coriander …</span>
+                </div>
+              </div>
+              <ul class="varianten">
+                <li><span class="buchstabe">a</span> <span class="v-name">Tofu<span class="codes"><span class="code" tabindex="0" data-wort="Soja" aria-label="Soja">F</span></span> <span class="en" lang="en">tofu</span></span> <span class="betrag">10,00 €</span></li>
+                <li><span class="buchstabe">b</span> <span class="v-name">Hühnerfleisch <span class="en" lang="en">chicken meat</span></span> <span class="betrag">10,50 €</span></li>
+                <li><span class="buchstabe">c</span> <span class="v-name">Rindfleisch <span class="en" lang="en">beef</span></span> <span class="betrag">11,00 €</span></li>
+                <li><span class="buchstabe">d</span> <span class="v-name">Großgarnelen<span class="codes"><span class="code" tabindex="0" data-wort="Krebstiere" aria-label="Krebstiere">B</span></span> <span class="en" lang="en">king prawns</span></span> <span class="betrag">12,00 €</span></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+
+        <!-- ----- Gerichte mit Reisnudeln ----- -->
+        <div class="kategorie" id="k-reisnudeln">
+          <h3>Gerichte mit Reisnudeln <span class="en" lang="en">Dishes with rice noodles</span></h3>
+          <ul class="gerichte-liste">
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">24</span>
+                <div class="gericht-text">
+                  <strong>Bún Bò Nam Bộ<span class="codes"><span class="code" tabindex="0" data-wort="Fisch" aria-label="Fisch">D</span><span class="code" tabindex="0" data-wort="Erdnüsse" aria-label="Erdnüsse">E</span></span></strong>
+                  <span class="de">Reisnudeln (lauwarm) mit Salat, Rindfleisch, Zitronengras, gehackten Erdnüssen, Röstzwiebeln und vietnamesischen Kräutern in Fisch-Soße</span>
+                  <span class="en" lang="en">Rice noodles (lukewarm) with salad, beef, lemongrass, chopped peanuts, fried onions and Vietnamese herbs in fish sauce</span>
+                </div>
+                <span class="betrag">12,00 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">25</span>
+                <div class="gericht-text">
+                  <strong>My Wan-Tan Nudelsuppe</strong>
+                  <span class="de">Wan-Tan mit Nudeln, verschiedenem Gemüse, Bohnensprossen, Röstzwiebeln …</span>
+                  <span class="en" lang="en">Wontons with noodles, various vegetables, bean sprouts, fried onions …</span>
+                </div>
+                <span class="betrag">11,50 €</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- ----- Gerichte mit Nudeln ----- -->
+        <div class="kategorie" id="k-nudeln">
+          <h3>Gerichte mit Nudeln <span class="en" lang="en">Dishes with noodles</span></h3>
+          <ul class="gerichte-liste">
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">26</span>
+                <div class="gericht-text">
+                  <strong>Gebratene Chinanudeln<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span><span class="code" tabindex="0" data-wort="Eier" aria-label="Eier">C</span><span class="code" tabindex="0" data-wort="Soja" aria-label="Soja">F</span></span></strong>
+                  <span class="de">mit Gemüse</span>
+                  <span class="en" lang="en">Fried Chinese noodles with vegetables</span>
+                </div>
+                <span class="betrag">7,50 €</span>
+              </div>
+              <ul class="varianten">
+                <li><span class="buchstabe">a</span> <span class="v-name">Ente kross<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span></span> <span class="en" lang="en">crispy duck</span></span> <span class="betrag">11,50 €</span></li>
+                <li><span class="buchstabe">b</span> <span class="v-name">Hühnerfleisch <span class="en" lang="en">chicken meat</span></span> <span class="betrag">8,50 €</span></li>
+                <li><span class="buchstabe">c</span> <span class="v-name">Hühnerbrust knusprig<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span></span> <span class="en" lang="en">crispy chicken breast</span></span> <span class="betrag">10,50 €</span></li>
+                <li><span class="buchstabe">d</span> <span class="v-name">Rindfleisch <span class="en" lang="en">beef</span></span> <span class="betrag">11,50 €</span></li>
+                <li><span class="buchstabe">e</span> <span class="v-name">Großgarnelen<span class="codes"><span class="code" tabindex="0" data-wort="Krebstiere" aria-label="Krebstiere">B</span></span> <span class="en" lang="en">king prawns</span></span> <span class="betrag">12,00 €</span></li>
+                <li><span class="buchstabe">f</span> <span class="v-name">Bio-Tofu<span class="codes"><span class="code" tabindex="0" data-wort="Soja" aria-label="Soja">F</span></span> <span class="en" lang="en">organic tofu</span></span> <span class="betrag">8,90 €</span></li>
+              </ul>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">27</span>
+                <div class="gericht-text">
+                  <strong>Reisbandnudeln</strong>
+                  <span class="de">gebraten, mit Gemüse</span>
+                  <span class="en" lang="en">Flat rice noodles fried with vegetables</span>
+                </div>
+                <span class="betrag">8,90 €</span>
+              </div>
+              <ul class="varianten">
+                <li><span class="buchstabe">a</span> <span class="v-name">Ente kross<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span></span> <span class="en" lang="en">crispy duck</span></span> <span class="betrag">12,00 €</span></li>
+                <li><span class="buchstabe">b</span> <span class="v-name">Hühnerfleisch <span class="en" lang="en">chicken meat</span></span> <span class="betrag">10,00 €</span></li>
+                <li><span class="buchstabe">c</span> <span class="v-name">Hühnerbrust knusprig<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span></span> <span class="en" lang="en">crispy chicken breast</span></span> <span class="betrag">11,00 €</span></li>
+                <li><span class="buchstabe">d</span> <span class="v-name">Rindfleisch <span class="en" lang="en">beef</span></span> <span class="betrag">12,00 €</span></li>
+                <li><span class="buchstabe">e</span> <span class="v-name">Großgarnelen<span class="codes"><span class="code" tabindex="0" data-wort="Krebstiere" aria-label="Krebstiere">B</span></span> <span class="en" lang="en">king prawns</span></span> <span class="betrag">12,00 €</span></li>
+                <li><span class="buchstabe">f</span> <span class="v-name">Bio-Tofu<span class="codes"><span class="code" tabindex="0" data-wort="Soja" aria-label="Soja">F</span></span> <span class="en" lang="en">organic tofu</span></span> <span class="betrag">10,00 €</span></li>
+              </ul>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">28</span>
+                <div class="gericht-text">
+                  <strong>Glasnudeln</strong>
+                  <span class="de">gebraten, mit Gemüse</span>
+                  <span class="en" lang="en">Fried glass noodles with vegetables</span>
+                </div>
+                <span class="betrag">8,90 €</span>
+              </div>
+              <ul class="varianten">
+                <li><span class="buchstabe">a</span> <span class="v-name">Ente kross<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span></span> <span class="en" lang="en">crispy duck</span></span> <span class="betrag">12,00 €</span></li>
+                <li><span class="buchstabe">b</span> <span class="v-name">Hühnerfleisch <span class="en" lang="en">chicken meat</span></span> <span class="betrag">10,00 €</span></li>
+                <li><span class="buchstabe">c</span> <span class="v-name">Hühnerbrust knusprig<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span></span> <span class="en" lang="en">crispy chicken breast</span></span> <span class="betrag">11,00 €</span></li>
+                <li><span class="buchstabe">d</span> <span class="v-name">Rindfleisch <span class="en" lang="en">beef</span></span> <span class="betrag">12,00 €</span></li>
+                <li><span class="buchstabe">e</span> <span class="v-name">Großgarnelen<span class="codes"><span class="code" tabindex="0" data-wort="Krebstiere" aria-label="Krebstiere">B</span></span> <span class="en" lang="en">king prawns</span></span> <span class="betrag">12,50 €</span></li>
+                <li><span class="buchstabe">f</span> <span class="v-name">Bio-Tofu<span class="codes"><span class="code" tabindex="0" data-wort="Soja" aria-label="Soja">F</span></span> <span class="en" lang="en">organic tofu</span></span> <span class="betrag">10,00 €</span></li>
+              </ul>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">29</span>
+                <div class="gericht-text">
+                  <strong>Udon-Nudeln<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span></span></strong>
+                  <span class="de">Gebratene Udon-Nudeln mit Gemüse</span>
+                  <span class="en" lang="en">Fried udon noodles with vegetables</span>
+                </div>
+                <span class="betrag">8,90 €</span>
+              </div>
+              <ul class="varianten">
+                <li><span class="buchstabe">a</span> <span class="v-name">Ente kross<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span></span> <span class="en" lang="en">crispy duck</span></span> <span class="betrag">12,00 €</span></li>
+                <li><span class="buchstabe">b</span> <span class="v-name">Hühnerfleisch <span class="en" lang="en">chicken meat</span></span> <span class="betrag">10,00 €</span></li>
+                <li><span class="buchstabe">c</span> <span class="v-name">Hühnerbrust knusprig<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span></span> <span class="en" lang="en">crispy chicken breast</span></span> <span class="betrag">11,00 €</span></li>
+                <li><span class="buchstabe">d</span> <span class="v-name">Rindfleisch <span class="en" lang="en">beef</span></span> <span class="betrag">12,00 €</span></li>
+                <li><span class="buchstabe">e</span> <span class="v-name">Großgarnelen<span class="codes"><span class="code" tabindex="0" data-wort="Krebstiere" aria-label="Krebstiere">B</span></span> <span class="en" lang="en">king prawns</span></span> <span class="betrag">12,50 €</span></li>
+                <li><span class="buchstabe">f</span> <span class="v-name">Bio-Tofu<span class="codes"><span class="code" tabindex="0" data-wort="Soja" aria-label="Soja">F</span></span> <span class="en" lang="en">organic tofu</span></span> <span class="betrag">10,00 €</span></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+
+        <!-- ----- Gerichte mit Reis gebraten ----- -->
+        <div class="kategorie" id="k-gebratener-reis">
+          <h3>Gerichte mit Reis gebraten <span class="en" lang="en">Dishes with fried rice</span></h3>
+          <ul class="gerichte-liste">
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">30</span>
+                <div class="gericht-text">
+                  <strong>Gebratener Reis<span class="codes"><span class="code" tabindex="0" data-wort="Eier" aria-label="Eier">C</span><span class="code" tabindex="0" data-wort="Soja" aria-label="Soja">F</span></span></strong>
+                  <span class="de">mit Gemüse</span>
+                  <span class="en" lang="en">Fried rice with vegetables</span>
+                </div>
+                <span class="betrag">8,00 €</span>
+              </div>
+              <ul class="varianten">
+                <li><span class="buchstabe">a</span> <span class="v-name">Ente kross<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span></span> <span class="en" lang="en">crispy duck</span></span> <span class="betrag">11,50 €</span></li>
+                <li><span class="buchstabe">b</span> <span class="v-name">Hühnerfleisch <span class="en" lang="en">chicken meat</span></span> <span class="betrag">8,90 €</span></li>
+                <li><span class="buchstabe">c</span> <span class="v-name">Hühnerbrust knusprig<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span></span> <span class="en" lang="en">crispy chicken breast</span></span> <span class="betrag">10,50 €</span></li>
+                <li><span class="buchstabe">d</span> <span class="v-name">Rindfleisch <span class="en" lang="en">beef</span></span> <span class="betrag">11,50 €</span></li>
+                <li><span class="buchstabe">e</span> <span class="v-name">Großgarnelen<span class="codes"><span class="code" tabindex="0" data-wort="Krebstiere" aria-label="Krebstiere">B</span></span> <span class="en" lang="en">king prawns</span></span> <span class="betrag">12,00 €</span></li>
+                <li><span class="buchstabe">f</span> <span class="v-name">Bio-Tofu<span class="codes"><span class="code" tabindex="0" data-wort="Soja" aria-label="Soja">F</span></span> <span class="en" lang="en">organic tofu</span></span> <span class="betrag">8,90 €</span></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+
+        <!-- ----- Asiatische Gerichte mit Reis ----- -->
+        <div class="kategorie" id="k-mit-reis">
+          <h3>Asiatische Gerichte mit Reis <span class="en" lang="en">Asian dishes with rice</span></h3>
+          <p class="kategorie-hinweis">Statt Reis können Sie auch Nudeln (+1,50 €, enthalten Gluten und Eier) oder Glasnudeln (+3,00 €) wählen. <span class="en" lang="en">Instead of rice you can also choose noodles (+1.50 €, contain gluten and eggs) or glass noodles (+3.00 €).</span></p>
+          <ul class="gerichte-liste">
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">31</span>
+                <div class="gericht-text">
+                  <strong>Pikante Sauce<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span><span class="code" tabindex="0" data-wort="Soja" aria-label="Soja">F</span></span></strong>
+                  <span class="de">mit Gemüse</span>
+                  <span class="en" lang="en">Spicy sauce with vegetables</span>
+                </div>
+                <span class="betrag">9,50 €</span>
+              </div>
+              <ul class="varianten">
+                <li><span class="buchstabe">a</span> <span class="v-name">Ente kross<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span></span> <span class="en" lang="en">crispy duck</span></span> <span class="betrag">10,90 €</span></li>
+                <li><span class="buchstabe">b</span> <span class="v-name">Knusprige Hühnerbrust<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span></span> <span class="en" lang="en">crispy chicken</span></span> <span class="betrag">10,50 €</span></li>
+                <li><span class="buchstabe">c</span> <span class="v-name">Hühnerfleisch <span class="en" lang="en">chicken meat</span></span> <span class="betrag">10,00 €</span></li>
+                <li><span class="buchstabe">d</span> <span class="v-name">Rindfleisch <span class="en" lang="en">beef</span></span> <span class="betrag">11,50 €</span></li>
+                <li><span class="buchstabe">e</span> <span class="v-name">Großgarnelen<span class="codes"><span class="code" tabindex="0" data-wort="Krebstiere" aria-label="Krebstiere">B</span></span> <span class="en" lang="en">king prawns</span></span> <span class="betrag">12,00 €</span></li>
+                <li><span class="buchstabe">f</span> <span class="v-name">Knuspriger Rotbarsch<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span><span class="code" tabindex="0" data-wort="Fisch" aria-label="Fisch">D</span></span> <span class="en" lang="en">crispy redfish</span></span> <span class="betrag">11,50 €</span></li>
+                <li><span class="buchstabe">g</span> <span class="v-name">Lachs gebraten<span class="codes"><span class="code" tabindex="0" data-wort="Fisch" aria-label="Fisch">D</span></span> <span class="en" lang="en">fried salmon</span></span> <span class="betrag">14,90 €</span></li>
+                <li><span class="buchstabe">h</span> <span class="v-name">Tofu<span class="codes"><span class="code" tabindex="0" data-wort="Soja" aria-label="Soja">F</span></span> <span class="en" lang="en">tofu</span></span> <span class="betrag">10,50 €</span></li>
+              </ul>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">32</span>
+                <div class="gericht-text">
+                  <strong>Süß-Sauer-Sauce</strong>
+                  <span class="de">mit Ananas und Bambus</span>
+                  <span class="en" lang="en">Sweet and sour sauce with pineapple and bamboo</span>
+                </div>
+                <span class="betrag">9,50 €</span>
+              </div>
+              <ul class="varianten">
+                <li><span class="buchstabe">a</span> <span class="v-name">Ente kross<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span></span> <span class="en" lang="en">crispy duck</span></span> <span class="betrag">11,50 €</span></li>
+                <li><span class="buchstabe">b</span> <span class="v-name">Knusprige Hühnerbrust<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span></span> <span class="en" lang="en">crispy chicken</span></span> <span class="betrag">10,50 €</span></li>
+                <li><span class="buchstabe">c</span> <span class="v-name">Hühnerfleisch <span class="en" lang="en">chicken meat</span></span> <span class="betrag">10,00 €</span></li>
+                <li><span class="buchstabe">d</span> <span class="v-name">Rindfleisch <span class="en" lang="en">beef</span></span> <span class="betrag">11,50 €</span></li>
+                <li><span class="buchstabe">e</span> <span class="v-name">Großgarnelen<span class="codes"><span class="code" tabindex="0" data-wort="Krebstiere" aria-label="Krebstiere">B</span></span> <span class="en" lang="en">king prawns</span></span> <span class="betrag">12,00 €</span></li>
+                <li><span class="buchstabe">f</span> <span class="v-name">Knuspriger Rotbarsch<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span><span class="code" tabindex="0" data-wort="Fisch" aria-label="Fisch">D</span></span> <span class="en" lang="en">crispy redfish</span></span> <span class="betrag">11,50 €</span></li>
+                <li><span class="buchstabe">g</span> <span class="v-name">Lachs gebraten<span class="codes"><span class="code" tabindex="0" data-wort="Fisch" aria-label="Fisch">D</span></span> <span class="en" lang="en">fried salmon</span></span> <span class="betrag">14,90 €</span></li>
+                <li><span class="buchstabe">h</span> <span class="v-name">Tofu<span class="codes"><span class="code" tabindex="0" data-wort="Soja" aria-label="Soja">F</span></span> <span class="en" lang="en">tofu</span></span> <span class="betrag">10,50 €</span></li>
+              </ul>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">33</span>
+                <div class="gericht-text">
+                  <strong>Braune Sauce<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span><span class="code" tabindex="0" data-wort="Soja" aria-label="Soja">F</span></span></strong>
+                  <span class="de">mit Champignons und Spargel</span>
+                  <span class="en" lang="en">Brown sauce with mushrooms and asparagus</span>
+                </div>
+                <span class="betrag">9,50 €</span>
+              </div>
+              <ul class="varianten">
+                <li><span class="buchstabe">a</span> <span class="v-name">Ente kross<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span></span> <span class="en" lang="en">crispy duck</span></span> <span class="betrag">11,50 €</span></li>
+                <li><span class="buchstabe">b</span> <span class="v-name">Knusprige Hühnerbrust<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span></span> <span class="en" lang="en">crispy chicken</span></span> <span class="betrag">10,50 €</span></li>
+                <li><span class="buchstabe">c</span> <span class="v-name">Hühnerfleisch <span class="en" lang="en">chicken meat</span></span> <span class="betrag">10,00 €</span></li>
+                <li><span class="buchstabe">d</span> <span class="v-name">Rindfleisch <span class="en" lang="en">beef</span></span> <span class="betrag">11,50 €</span></li>
+                <li><span class="buchstabe">e</span> <span class="v-name">Großgarnelen<span class="codes"><span class="code" tabindex="0" data-wort="Krebstiere" aria-label="Krebstiere">B</span></span> <span class="en" lang="en">king prawns</span></span> <span class="betrag">12,00 €</span></li>
+                <li><span class="buchstabe">f</span> <span class="v-name">Knuspriger Rotbarsch<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span><span class="code" tabindex="0" data-wort="Fisch" aria-label="Fisch">D</span></span> <span class="en" lang="en">crispy redfish</span></span> <span class="betrag">11,50 €</span></li>
+                <li><span class="buchstabe">g</span> <span class="v-name">Lachs gebraten<span class="codes"><span class="code" tabindex="0" data-wort="Fisch" aria-label="Fisch">D</span></span> <span class="en" lang="en">fried salmon</span></span> <span class="betrag">14,90 €</span></li>
+                <li><span class="buchstabe">h</span> <span class="v-name">Tofu<span class="codes"><span class="code" tabindex="0" data-wort="Soja" aria-label="Soja">F</span></span> <span class="en" lang="en">tofu</span></span> <span class="betrag">10,50 €</span></li>
+              </ul>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">34</span>
+                <div class="gericht-text">
+                  <strong>Roter Curry mit Knoblauch-Sauce (scharf)</strong>
+                  <span class="de">mit Gemüse</span>
+                  <span class="en" lang="en">Red curry with spicy garlic sauce and vegetables</span>
+                </div>
+                <span class="betrag">10,00 €</span>
+              </div>
+              <ul class="varianten">
+                <li><span class="buchstabe">a</span> <span class="v-name">Ente kross<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span></span> <span class="en" lang="en">crispy duck</span></span> <span class="betrag">12,00 €</span></li>
+                <li><span class="buchstabe">b</span> <span class="v-name">Knusprige Hühnerbrust<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span></span> <span class="en" lang="en">crispy chicken</span></span> <span class="betrag">11,50 €</span></li>
+                <li><span class="buchstabe">c</span> <span class="v-name">Hühnerfleisch <span class="en" lang="en">chicken meat</span></span> <span class="betrag">11,00 €</span></li>
+                <li><span class="buchstabe">d</span> <span class="v-name">Rindfleisch <span class="en" lang="en">beef</span></span> <span class="betrag">12,00 €</span></li>
+                <li><span class="buchstabe">e</span> <span class="v-name">Großgarnelen<span class="codes"><span class="code" tabindex="0" data-wort="Krebstiere" aria-label="Krebstiere">B</span></span> <span class="en" lang="en">king prawns</span></span> <span class="betrag">12,50 €</span></li>
+                <li><span class="buchstabe">f</span> <span class="v-name">Knuspriger Rotbarsch<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span><span class="code" tabindex="0" data-wort="Fisch" aria-label="Fisch">D</span></span> <span class="en" lang="en">crispy redfish</span></span> <span class="betrag">12,00 €</span></li>
+                <li><span class="buchstabe">g</span> <span class="v-name">Lachs gebraten<span class="codes"><span class="code" tabindex="0" data-wort="Fisch" aria-label="Fisch">D</span></span> <span class="en" lang="en">fried salmon</span></span> <span class="betrag">14,90 €</span></li>
+                <li><span class="buchstabe">h</span> <span class="v-name">Tofu<span class="codes"><span class="code" tabindex="0" data-wort="Soja" aria-label="Soja">F</span></span> <span class="en" lang="en">tofu</span></span> <span class="betrag">10,50 €</span></li>
+              </ul>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">35</span>
+                <div class="gericht-text">
+                  <strong>Gelbe Currysauce mit Kokosmilch</strong>
+                  <span class="de">und Gemüse</span>
+                  <span class="en" lang="en">Yellow curry sauce with coconut milk and vegetables</span>
+                </div>
+                <span class="betrag">10,00 €</span>
+              </div>
+              <ul class="varianten">
+                <li><span class="buchstabe">a</span> <span class="v-name">Ente kross<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span></span> <span class="en" lang="en">crispy duck</span></span> <span class="betrag">12,00 €</span></li>
+                <li><span class="buchstabe">b</span> <span class="v-name">Knusprige Hühnerbrust<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span></span> <span class="en" lang="en">crispy chicken</span></span> <span class="betrag">11,50 €</span></li>
+                <li><span class="buchstabe">c</span> <span class="v-name">Hühnerfleisch <span class="en" lang="en">chicken meat</span></span> <span class="betrag">11,00 €</span></li>
+                <li><span class="buchstabe">d</span> <span class="v-name">Rindfleisch <span class="en" lang="en">beef</span></span> <span class="betrag">12,00 €</span></li>
+                <li><span class="buchstabe">e</span> <span class="v-name">Großgarnelen<span class="codes"><span class="code" tabindex="0" data-wort="Krebstiere" aria-label="Krebstiere">B</span></span> <span class="en" lang="en">king prawns</span></span> <span class="betrag">12,50 €</span></li>
+                <li><span class="buchstabe">f</span> <span class="v-name">Knuspriger Rotbarsch<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span><span class="code" tabindex="0" data-wort="Fisch" aria-label="Fisch">D</span></span> <span class="en" lang="en">crispy redfish</span></span> <span class="betrag">12,00 €</span></li>
+                <li><span class="buchstabe">g</span> <span class="v-name">Lachs gebraten<span class="codes"><span class="code" tabindex="0" data-wort="Fisch" aria-label="Fisch">D</span></span> <span class="en" lang="en">fried salmon</span></span> <span class="betrag">14,90 €</span></li>
+                <li><span class="buchstabe">h</span> <span class="v-name">Tofu<span class="codes"><span class="code" tabindex="0" data-wort="Soja" aria-label="Soja">F</span></span> <span class="en" lang="en">tofu</span></span> <span class="betrag">10,50 €</span></li>
+              </ul>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">36</span>
+                <div class="gericht-text">
+                  <strong>Rote Currysauce mit Kokosmilch</strong>
+                  <span class="de">und Gemüse</span>
+                  <span class="en" lang="en">Red curry sauce with coconut milk and vegetables</span>
+                </div>
+                <span class="betrag">10,00 €</span>
+              </div>
+              <ul class="varianten">
+                <li><span class="buchstabe">a</span> <span class="v-name">Ente kross<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span></span> <span class="en" lang="en">crispy duck</span></span> <span class="betrag">12,00 €</span></li>
+                <li><span class="buchstabe">b</span> <span class="v-name">Knusprige Hühnerbrust<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span></span> <span class="en" lang="en">crispy chicken</span></span> <span class="betrag">11,50 €</span></li>
+                <li><span class="buchstabe">c</span> <span class="v-name">Hühnerfleisch <span class="en" lang="en">chicken meat</span></span> <span class="betrag">11,00 €</span></li>
+                <li><span class="buchstabe">d</span> <span class="v-name">Rindfleisch <span class="en" lang="en">beef</span></span> <span class="betrag">12,00 €</span></li>
+                <li><span class="buchstabe">e</span> <span class="v-name">Großgarnelen<span class="codes"><span class="code" tabindex="0" data-wort="Krebstiere" aria-label="Krebstiere">B</span></span> <span class="en" lang="en">king prawns</span></span> <span class="betrag">12,50 €</span></li>
+                <li><span class="buchstabe">f</span> <span class="v-name">Knuspriger Rotbarsch<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span><span class="code" tabindex="0" data-wort="Fisch" aria-label="Fisch">D</span></span> <span class="en" lang="en">crispy redfish</span></span> <span class="betrag">12,00 €</span></li>
+                <li><span class="buchstabe">g</span> <span class="v-name">Lachs gebraten<span class="codes"><span class="code" tabindex="0" data-wort="Fisch" aria-label="Fisch">D</span></span> <span class="en" lang="en">fried salmon</span></span> <span class="betrag">14,90 €</span></li>
+                <li><span class="buchstabe">h</span> <span class="v-name">Tofu<span class="codes"><span class="code" tabindex="0" data-wort="Soja" aria-label="Soja">F</span></span> <span class="en" lang="en">tofu</span></span> <span class="betrag">10,50 €</span></li>
+              </ul>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">37</span>
+                <div class="gericht-text">
+                  <strong>Erdnusssauce mit Kokosmilch<span class="codes"><span class="code" tabindex="0" data-wort="Erdnüsse" aria-label="Erdnüsse">E</span></span></strong>
+                  <span class="de">mit Gemüse</span>
+                  <span class="en" lang="en">Peanut sauce with coconut milk and vegetables</span>
+                </div>
+                <span class="betrag">10,00 €</span>
+              </div>
+              <ul class="varianten">
+                <li><span class="buchstabe">a</span> <span class="v-name">Ente kross<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span></span> <span class="en" lang="en">crispy duck</span></span> <span class="betrag">12,00 €</span></li>
+                <li><span class="buchstabe">b</span> <span class="v-name">Knusprige Hühnerbrust<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span></span> <span class="en" lang="en">crispy chicken</span></span> <span class="betrag">11,50 €</span></li>
+                <li><span class="buchstabe">c</span> <span class="v-name">Hühnerfleisch <span class="en" lang="en">chicken meat</span></span> <span class="betrag">11,00 €</span></li>
+                <li><span class="buchstabe">d</span> <span class="v-name">Rindfleisch <span class="en" lang="en">beef</span></span> <span class="betrag">12,00 €</span></li>
+                <li><span class="buchstabe">e</span> <span class="v-name">Großgarnelen<span class="codes"><span class="code" tabindex="0" data-wort="Krebstiere" aria-label="Krebstiere">B</span></span> <span class="en" lang="en">king prawns</span></span> <span class="betrag">12,50 €</span></li>
+                <li><span class="buchstabe">f</span> <span class="v-name">Knuspriger Rotbarsch<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span><span class="code" tabindex="0" data-wort="Fisch" aria-label="Fisch">D</span></span> <span class="en" lang="en">crispy redfish</span></span> <span class="betrag">12,00 €</span></li>
+                <li><span class="buchstabe">g</span> <span class="v-name">Lachs gebraten<span class="codes"><span class="code" tabindex="0" data-wort="Fisch" aria-label="Fisch">D</span></span> <span class="en" lang="en">fried salmon</span></span> <span class="betrag">14,90 €</span></li>
+                <li><span class="buchstabe">h</span> <span class="v-name">Tofu<span class="codes"><span class="code" tabindex="0" data-wort="Soja" aria-label="Soja">F</span></span> <span class="en" lang="en">tofu</span></span> <span class="betrag">10,50 €</span></li>
+              </ul>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">38</span>
+                <div class="gericht-text">
+                  <strong>Mangosauce mit Kokosmilch</strong>
+                  <span class="de">mit Gemüse</span>
+                  <span class="en" lang="en">Mango sauce with coconut milk and vegetables</span>
+                </div>
+                <span class="betrag">10,00 €</span>
+              </div>
+              <ul class="varianten">
+                <li><span class="buchstabe">a</span> <span class="v-name">Ente kross<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span></span> <span class="en" lang="en">crispy duck</span></span> <span class="betrag">12,00 €</span></li>
+                <li><span class="buchstabe">b</span> <span class="v-name">Knusprige Hühnerbrust<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span></span> <span class="en" lang="en">crispy chicken</span></span> <span class="betrag">11,50 €</span></li>
+                <li><span class="buchstabe">c</span> <span class="v-name">Hühnerfleisch <span class="en" lang="en">chicken meat</span></span> <span class="betrag">11,00 €</span></li>
+                <li><span class="buchstabe">d</span> <span class="v-name">Rindfleisch <span class="en" lang="en">beef</span></span> <span class="betrag">12,00 €</span></li>
+                <li><span class="buchstabe">e</span> <span class="v-name">Großgarnelen<span class="codes"><span class="code" tabindex="0" data-wort="Krebstiere" aria-label="Krebstiere">B</span></span> <span class="en" lang="en">king prawns</span></span> <span class="betrag">12,50 €</span></li>
+                <li><span class="buchstabe">f</span> <span class="v-name">Knuspriger Rotbarsch<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span><span class="code" tabindex="0" data-wort="Fisch" aria-label="Fisch">D</span></span> <span class="en" lang="en">crispy redfish</span></span> <span class="betrag">12,00 €</span></li>
+                <li><span class="buchstabe">g</span> <span class="v-name">Lachs gebraten<span class="codes"><span class="code" tabindex="0" data-wort="Fisch" aria-label="Fisch">D</span></span> <span class="en" lang="en">fried salmon</span></span> <span class="betrag">14,90 €</span></li>
+                <li><span class="buchstabe">h</span> <span class="v-name">Tofu<span class="codes"><span class="code" tabindex="0" data-wort="Soja" aria-label="Soja">F</span></span> <span class="en" lang="en">tofu</span></span> <span class="betrag">10,50 €</span></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+
+        <!-- ----- Lieblingsgerichte unserer Gäste – im Topf serviert ----- -->
+        <div class="kategorie" id="k-lieblingsgerichte">
+          <h3>Lieblingsgerichte unserer Gäste – im Topf serviert <span class="en" lang="en">Our guests’ favourite dishes – served in a pot</span></h3>
+          <p class="kategorie-hinweis">Statt Reis können Sie auch Nudeln (+1,50 €, enthalten Gluten und Eier) oder Glasnudeln (+3,00 €) wählen. <span class="en" lang="en">Instead of rice you can also choose noodles (+1.50 €, contain gluten and eggs) or glass noodles (+3.00 €).</span></p>
+          <ul class="gerichte-liste">
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">510</span>
+                <div class="gericht-text">
+                  <strong>„Ich liebe Dich“<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span></span></strong>
+                  <span class="de">Knusprige Ente mit Hühnerfleisch und Gemüse</span>
+                  <span class="en" lang="en">“I love you”: crispy duck with chicken and vegetables</span>
+                </div>
+                <span class="betrag">17,50 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">511</span>
+                <div class="gericht-text">
+                  <strong>„Ich bin der König“<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span><span class="code" tabindex="0" data-wort="Soja" aria-label="Soja">F</span></span></strong>
+                  <span class="de">Hühnerfleisch mit Bambus, Paprika und Champignons</span>
+                  <span class="en" lang="en">“I am the King”: chicken with bamboo, peppers and mushrooms</span>
+                </div>
+                <span class="betrag">15,50 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">512</span>
+                <div class="gericht-text">
+                  <strong>Knusprige Ente<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span><span class="code" tabindex="0" data-wort="Krebstiere" aria-label="Krebstiere">B</span></span></strong>
+                  <span class="de">mit Hühnerfleisch, Großgarnelen und Gemüse</span>
+                  <span class="en" lang="en">Crispy duck with chicken, king prawns and vegetables</span>
+                </div>
+                <span class="betrag">19,50 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">513</span>
+                <div class="gericht-text">
+                  <strong>Knusprige Hühnerbrust<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span></span></strong>
+                  <span class="de">mit knuspriger Ente, Gemüse und scharfer Sauce</span>
+                  <span class="en" lang="en">Crispy chicken breast with crispy duck, vegetables and spicy sauce</span>
+                </div>
+                <span class="betrag">18,50 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">514</span>
+                <div class="gericht-text">
+                  <strong>Knusprige Hühnerbrust<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span><span class="code" tabindex="0" data-wort="Krebstiere" aria-label="Krebstiere">B</span></span></strong>
+                  <span class="de">mit Großgarnelen und Gemüse</span>
+                  <span class="en" lang="en">Crispy chicken breast with king prawns and vegetables</span>
+                </div>
+                <span class="betrag">18,50 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">515</span>
+                <div class="gericht-text">
+                  <strong>Heißer Topf<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span></span></strong>
+                  <span class="de">Knusprige Ente und knusprige Hühnerbrust mit 8 Kostbarkeiten</span>
+                  <span class="en" lang="en">Hot pot: crispy duck and crispy chicken breast with 8 treasures</span>
+                </div>
+                <span class="betrag">19,90 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">516</span>
+                <div class="gericht-text">
+                  <strong>Acht Schätze im Topf<span class="codes"><span class="code" tabindex="0" data-wort="Krebstiere" aria-label="Krebstiere">B</span></span></strong>
+                  <span class="de">Großgarnelen, Hühner- und Rindfleisch mit verschiedenem Gemüse</span>
+                  <span class="en" lang="en">Eight treasures in a pot: king prawns, chicken and beef with various vegetables</span>
+                </div>
+                <span class="betrag">19,50 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">517</span>
+                <div class="gericht-text">
+                  <strong>Meeresfrüchte im Topf<span class="codes"><span class="code" tabindex="0" data-wort="Krebstiere" aria-label="Krebstiere">B</span><span class="code" tabindex="0" data-wort="Fisch" aria-label="Fisch">D</span><span class="code" tabindex="0" data-wort="Weichtiere" aria-label="Weichtiere">H</span></span></strong>
+                  <span class="de">mit Großgarnelen, Tintenfisch, Fischfilet, Bambus, China-Pilzen und Gemüse</span>
+                  <span class="en" lang="en">Seafood in a pot with king prawns, squid, fish fillet, bamboo, Chinese mushrooms and vegetables</span>
+                </div>
+                <span class="betrag">19,50 €</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- ----- Heiße Pfanne – nur im Haus ----- -->
+        <div class="kategorie" id="k-heisse-pfanne">
+          <h3>Heiße Pfanne – nur im Haus <span class="en" lang="en">Hot pan – only when dining in</span></h3>
+          <p class="kategorie-text">Die heiße Pfanne ist eine uralte chinesische Zubereitungsform: Dank der gusseisernen Bratteller kommen die verschiedensten Fleisch- und Gemüsegerichte ofenfrisch auf den Tisch. <span class="en" lang="en">The hot pan is an ancient Chinese way of cooking: thanks to the cast-iron plate, a wide variety of meat and vegetable dishes come to your table fresh from the oven.</span></p>
+          <p class="kategorie-hinweis">Statt Reis können Sie auch Nudeln (+1,50 €, enthalten Gluten und Eier) oder Glasnudeln (+3,00 €) wählen. <span class="en" lang="en">Instead of rice you can also choose noodles (+1.50 €, contain gluten and eggs) or glass noodles (+3.00 €).</span></p>
+          <ul class="gerichte-liste">
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">P1</span>
+                <div class="gericht-text">
+                  <strong>„Alles Gute“<span class="codes"><span class="code" tabindex="0" data-wort="Krebstiere" aria-label="Krebstiere">B</span></span></strong>
+                  <span class="de">Hühnerfleisch, Großgarnelen, verschiedenes Gemüse</span>
+                  <span class="en" lang="en">“All the best”: chicken, king prawns, various vegetables</span>
+                </div>
+                <span class="betrag">18,50 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">P2</span>
+                <div class="gericht-text">
+                  <strong>Rindfleisch</strong>
+                  <span class="de">mit frischen Paprikaschoten, Zwiebeln, Bambussprossen, Knoblauch (scharf)</span>
+                  <span class="en" lang="en">Beef with fresh peppers, onions, bamboo shoots, garlic (spicy)</span>
+                </div>
+                <span class="betrag">18,50 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">P3</span>
+                <div class="gericht-text">
+                  <strong>Rindfleisch</strong>
+                  <span class="de">mit Zwiebeln, Porree, Paprika und Bambus</span>
+                  <span class="en" lang="en">Beef with onions, leeks, peppers and bamboo</span>
+                </div>
+                <span class="betrag">18,50 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">P4</span>
+                <div class="gericht-text">
+                  <strong>Kung-Po-Huhn<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span><span class="code" tabindex="0" data-wort="Soja" aria-label="Soja">F</span></span></strong>
+                  <span class="de">Knusprige Hühnerbrust mit frischen Paprikaschoten, Champignons, Bambus und Ingwer (scharf)</span>
+                  <span class="en" lang="en">Kung Po chicken: crispy chicken breast with fresh peppers, mushrooms, bamboo and ginger (spicy)</span>
+                </div>
+                <span class="betrag">18,50 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">P5</span>
+                <div class="gericht-text">
+                  <strong>Kung-Po-Ente<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span><span class="code" tabindex="0" data-wort="Soja" aria-label="Soja">F</span></span></strong>
+                  <span class="de">mit frischen Paprikaschoten, Champignons, Bambus und Ingwer (scharf)</span>
+                  <span class="en" lang="en">Kung Po duck with fresh peppers, mushrooms, bamboo and ginger (spicy)</span>
+                </div>
+                <span class="betrag">19,50 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">P6</span>
+                <div class="gericht-text">
+                  <strong>Knusprige Ente<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span></span></strong>
+                  <span class="de">mit spezieller Hoisin-Sauce</span>
+                  <span class="en" lang="en">Crispy duck with special hoisin sauce</span>
+                </div>
+                <span class="betrag">19,50 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">P7</span>
+                <div class="gericht-text">
+                  <strong>Großgarnelen<span class="codes"><span class="code" tabindex="0" data-wort="Krebstiere" aria-label="Krebstiere">B</span></span></strong>
+                  <span class="de">mit Zwiebeln, Porree, Ingwer und Bambussprossen</span>
+                  <span class="en" lang="en">King prawns with onions, leeks, ginger and bamboo shoots</span>
+                </div>
+                <span class="betrag">19,50 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">P8</span>
+                <div class="gericht-text">
+                  <strong>Großgarnelen<span class="codes"><span class="code" tabindex="0" data-wort="Krebstiere" aria-label="Krebstiere">B</span></span></strong>
+                  <span class="de">mit Paprika, Bambussprossen, Möhren, Zwiebeln, Champignons und Knoblauch</span>
+                  <span class="en" lang="en">King prawns with peppers, bamboo shoots, carrots, onions, mushrooms and garlic</span>
+                </div>
+                <span class="betrag">19,50 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">P9</span>
+                <div class="gericht-text">
+                  <strong>Tintenfisch<span class="codes"><span class="code" tabindex="0" data-wort="Weichtiere" aria-label="Weichtiere">H</span></span></strong>
+                  <span class="de">mit Zwiebeln, Porree und Bambussprossen (scharf)</span>
+                  <span class="en" lang="en">Squid with onions, leeks and bamboo shoots (spicy)</span>
+                </div>
+                <span class="betrag">19,50 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">P10</span>
+                <div class="gericht-text">
+                  <strong>Tintenfisch<span class="codes"><span class="code" tabindex="0" data-wort="Weichtiere" aria-label="Weichtiere">H</span></span></strong>
+                  <span class="de">mit Paprika, Bambussprossen, Möhren, Champignons und Knoblauch</span>
+                  <span class="en" lang="en">Squid with peppers, bamboo shoots, carrots, mushrooms and garlic</span>
+                </div>
+                <span class="betrag">19,50 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">P11</span>
+                <div class="gericht-text">
+                  <strong>Tintenfisch<span class="codes"><span class="code" tabindex="0" data-wort="Weichtiere" aria-label="Weichtiere">H</span></span></strong>
+                  <span class="de">mit Curry, Zwiebeln, Paprikaschoten, Bambus und Champignons</span>
+                  <span class="en" lang="en">Squid with curry, onions, peppers, bamboo and mushrooms</span>
+                </div>
+                <span class="betrag">19,50 €</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- ----- Dessert ----- -->
+        <div class="kategorie" id="k-dessert">
+          <h3>Dessert <span class="en" lang="en">Dessert</span></h3>
+          <h4>Obst <span class="en" lang="en">Fruit</span></h4>
+          <ul class="gerichte-liste">
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">160</span>
+                <div class="gericht-text">
+                  <strong>Gebackene Banane<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span></span></strong>
+                  <span class="de">mit Honig</span>
+                  <span class="en" lang="en">Baked banana with honey</span>
+                </div>
+                <span class="betrag">4,50 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">161</span>
+                <div class="gericht-text">
+                  <strong>Gebackene Ananas<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span></span></strong>
+                  <span class="de">mit Honig</span>
+                  <span class="en" lang="en">Baked pineapple with honey</span>
+                </div>
+                <span class="betrag">4,50 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">162</span>
+                <div class="gericht-text">
+                  <strong>Gebackener Apfel<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span></span></strong>
+                  <span class="de">mit Honig</span>
+                  <span class="en" lang="en">Baked apple with honey</span>
+                </div>
+                <span class="betrag">4,50 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">163</span>
+                <div class="gericht-text">
+                  <strong>Gebackenes Obst<span class="codes"><span class="code" tabindex="0" data-wort="Gluten" aria-label="Gluten">A</span></span></strong>
+                  <span class="de">mit Eiskrem</span>
+                  <span class="en" lang="en">Baked fruit with ice cream</span>
+                </div>
+                <span class="betrag">5,50 €</span>
+              </div>
+            </li>
+          </ul>
+          <h4>Eiscreme <span class="en" lang="en">Ice cream</span></h4>
+          <ul class="gerichte-liste">
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">172</span>
+                <div class="gericht-text">
+                  <strong>Eiskrem<span class="codes"><span class="code" tabindex="0" data-wort="Milch" aria-label="Milch">G</span></span></strong>
+                  <span class="de">mit heißen Kirschen und Sahne</span>
+                  <span class="en" lang="en">Ice cream with hot cherries and cream</span>
+                </div>
+                <span class="betrag">4,90 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">173</span>
+                <div class="gericht-text">
+                  <strong>Gemischte Eiskrem<span class="codes"><span class="code" tabindex="0" data-wort="Milch" aria-label="Milch">G</span></span></strong>
+                  <span class="de">mit Sahne</span>
+                  <span class="en" lang="en">Mixed ice cream with cream</span>
+                </div>
+                <span class="betrag">4,50 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">174</span>
+                <div class="gericht-text">
+                  <strong>Eiskrem<span class="codes"><span class="code" tabindex="0" data-wort="Milch" aria-label="Milch">G</span></span></strong>
+                  <span class="de">mit Mandarinen und Sahne</span>
+                  <span class="en" lang="en">Ice cream with tangerines and cream</span>
+                </div>
+                <span class="betrag">4,90 €</span>
+              </div>
+            </li>
+            <li class="gericht">
+              <div class="gericht-kopf">
+                <span class="nr">178</span>
+                <div class="gericht-text">
+                  <strong>Eiskrem<span class="codes"><span class="code" tabindex="0" data-wort="Eier" aria-label="Eier">C</span><span class="code" tabindex="0" data-wort="Milch" aria-label="Milch">G</span></span></strong>
+                  <span class="de">mit Eierlikör</span>
+                  <span class="en" lang="en">Ice cream with eggnog</span>
+                </div>
+                <span class="betrag">4,90 €</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- General notes (from the printed menu) -->
+        <div class="karte menu-hinweise">
+          <h3>Liebe Gäste!</h3>
+          <p>Unsere Hauptgerichte werden mit Reis serviert. Statt Reis können Sie auch Nudeln (+1,50 €) oder Glasnudeln (+3,00 €) wählen. Einige Gerichte enthalten Geschmacksverstärker – fragen Sie gerne unser Personal.<br>
+          <span class="en" lang="en">Our main dishes are served with rice. Instead of rice you can also choose noodles (+1.50 €) or glass noodles (+3.00 €). Some dishes contain flavour enhancers – please ask our staff.</span></p>
+          <p>Bei Fragen zu Zusatzstoffen oder Allergenen wenden Sie sich bitte an unser Personal. Danke!<br>
+          <span class="en" lang="en">If you have any questions about additives or allergens, please ask our staff. Thank you!</span></p>
+          <p id="allergene"><strong>Allergene</strong> <span class="en" lang="en">Allergens</span></p>
+          <ul class="legende">
+            <li><span class="code">A</span> Gluten <span class="en" lang="en">gluten</span></li>
+            <li><span class="code">B</span> Krebstiere <span class="en" lang="en">crustaceans</span></li>
+            <li><span class="code">C</span> Eier <span class="en" lang="en">eggs</span></li>
+            <li><span class="code">D</span> Fisch <span class="en" lang="en">fish</span></li>
+            <li><span class="code">E</span> Erdnüsse <span class="en" lang="en">peanuts</span></li>
+            <li><span class="code">F</span> Soja <span class="en" lang="en">soy</span></li>
+            <li><span class="code">G</span> Milch <span class="en" lang="en">milk</span></li>
+            <li><span class="code">H</span> Weichtiere <span class="en" lang="en">molluscs</span></li>
+          </ul>
+          <p>Party-Service bis zu 50 Personen.<br>
+          <span class="en" lang="en">Party service for up to 50 people.</span></p>
+          <p><strong>Wir wünschen Ihnen einen Guten Appetit!</strong></p>
+        </div>
+      </div>
+    </section>
+
+  <!-- ===== Abholung & Lieferung ===== -->
+    <section id="lieferung" class="innen abschnitt">
+      <p class="ueberschrift-klein">Bestellen</p>
+      <h2>Abholung &amp; Lieferung</h2>
+      <div class="karte lieferung">
+        <p>Bestellen Sie einfach telefonisch – zum Abholen oder mit Lieferung zu Ihnen nach Hause.</p>
+        <ul class="lieferung-liste">
+          <li>Lieferung im Umkreis von 3 km</li>
+          <li>Mindestbestellwert 20 € – keine Liefergebühr</li>
+          <li>Lieferzeit: 16 bis 21 Uhr</li>
+          <li>Bei Lieferung ist nur Barzahlung möglich</li>
+        </ul>
+        <p class="lieferung-hinweis">Wir liefern selbst mit unserem kleinen Team. Bei viel Betrieb kann es deshalb zu Wartezeiten kommen, und in Einzelfällen können wir eine Lieferung leider nicht annehmen. Vielen Dank für Ihr Verständnis!</p>
+        <a class="knopf knopf-rot" href="tel:03097995372">Jetzt anrufen</a>
+      </div>
+    </section>
+
+
+    <!-- ===== 3. ABOUT ===== -->
+    <section id="about" class="innen abschnitt">
+      <div class="ueber-uns">
+        <div>
+          <p class="ueberschrift-klein">Über uns</p>
+          <h2>Ein Familienbistro in Berlin</h2>
+         Bei uns steht immer jemand aus der Familie selbst am Herd. Seit 2002 kochen wir hier in Berlin nach vietnamesischen Rezepten, verfeinert mit Einflüssen aus unseren Nachbarländern. Außerdem ist uns wichtig, dass Sie sich bei uns wohlfühlen: Zwischen Bambus und vielen Pflanzen finden Sie hier eine ruhige, gemütliche Atmosphäre.</span></p>
+          <p><strong>Wir freuen uns auf Ihren Besuch!</strong></p>
+        </div>
+             <img class="ueber-foto" src="bilder/aussenansicht-fern.jpg" alt="Unser Bistro von außen">
+    </section>
+
+    
+    <!-- ===== 4. CONTACT ===== -->
+    <section id="kontakt" class="hintergrund-creme">
+      <div class="innen abschnitt">
+        <p class="ueberschrift-klein">Kontakt</p>
+        <h2>Besuchen Sie uns</h2>
+
+        <div class="karten">
+
+          <div class="karte">
+            <h3>Öffnungszeiten</h3>
+            <table class="zeiten">
+              <tr><th>Montag</th><td >11:00 - 22:00</td></tr>
+              <tr><th>Dienstag</th><td >11:00 - 22:00</td></tr>
+              <tr><th>Mittwoch</th><td >11:00 - 22:00</td></tr>
+              <tr><th>Donnerstag</th><td >11:00 - 22:00</td></tr>
+              <tr><th>Freitag</th><td >11:00 - 22:00</td></tr>
+              <tr><th>Samstag</th><td >11:00 - 22:00</td></tr>
+              <tr><th>Sonntag</th><td >geschlossen (Ruhetag)</td></tr>
+            </table>
+          </div>
+
+          <div class="karte">
+            <h3>Adresse</h3>
+            <address>
+              Franz-Jacob-Straße 2A<br>
+              10369 Berlin
+            </address>
+            <h3>Telefon</h3>
+            <p>030 97995372</p>
+          
+<a class="knopf knopf-rot" href="tel:03097995372">Jetzt anrufen</a>
+          </div>
+
+          <div class="karte">
+            <h3>Anfahrt</h3>
+            <p> 3 Minuten Fußweg von S-Bahn Storkower Straße und Bushaltestelle S Storkower Str., sowie 6 Minuten von Tramstation Anton-Saefkow-Platz</p>
+            <figure class="karte">
+              <div class="karte-bild">
+                <img src="karte.png" alt="Kartenausschnitt: Lage des Bistros">
+                <span class="karte-pin" aria-hidden="true"></span>
+              </div>
+              <figcaption>Karte: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a></figcaption>
+            </figure>           
+            <a class="knopf knopf-linie" href="https://www.google.com/maps/search/Sonla Bistro Franz-Jacob-Straße+2A+10369+Berlin" target="_blank" rel="noopener">Route planen</a>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="fuss">
+    <div class="innen fuss-innen">
+      <div>
+        <strong>Sonla Bistro</strong><br>
+        <small>© 2026 · Familienbistro in Berlin</small>
+      </div>
+      <ul class="navigation">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#menu">Speisekarte</a></li>
+        <li><a href="#about">Über uns</a></li>
+        <li><a href="#kontakt">Kontakt</a></li>
+      </ul>
+      <ul class="navigation">
+        <li><a href="impressum.html">Impressum</a></li>
+        <li><a href="datenschutz.html">Datenschutz</a></li>
+      </ul>
+    </div>
+  </footer>
+  <a class="bestell-knopf" href="#lieferung">📞 Bestellen</a>
+
+</body>
+</html>
