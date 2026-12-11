@@ -443,6 +443,29 @@ address { font-style: normal; }
 .mittag p { margin: 8px 0 0; }
 .mittag .en { font-size: 15px; }
 
+
+/* Dishes with priced choices: the top price is for vegetables only */
+.gericht:has(.varianten .betrag) .gericht-kopf > .betrag {
+  text-align: right;
+}
+
+.gericht:has(.varianten .betrag) .gericht-kopf > .betrag::before {
+  content: "nur Gemüse";
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--grau);
+}
+
+.gericht:has(.varianten .betrag) .gericht-kopf > .betrag::after {
+  content: "vegetables only";
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  font-style: italic;
+  color: #6B6259;
+}
+
 /* ===== Map picture with red pin ===== */
 .karte { margin: 0; }
 
@@ -483,11 +506,11 @@ address { font-style: normal; }
 /* ===== Allergen letters (A–H) – tap a letter to see the word ===== */
 .codes {
   margin-left: 2px;
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 600;
   vertical-align: super;
   line-height: 0;
-  color: var(--rot);
+  color: #6B6259;
 }
 
 .code {
@@ -801,4 +824,90 @@ address { font-style: normal; }
 .lieferung {
   background: #FCEFC7;
   border-color: var(--gelb);
+}
+/* ===== Final touches ===== */
+/* Space at the bottom so the floating order button never covers the footer links */
+.fuss {
+  padding-bottom: 72px;
+}
+
+/* Map: no second frame around the map picture */
+figure.karte {
+  border: none;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  margin-bottom: 16px;
+}
+
+/* Phones: the header is taller here, so headings stop further down when you tap a menu link */
+@media (max-width: 600px) {
+  section[id],
+  .kategorie {
+    scroll-margin-top: 210px;
+  }
+}
+
+/* Very small phones: menu must not be wider than the screen */
+.gerichte-liste {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 900px) {
+  .gerichte-liste {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.gericht-text strong {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 400px) {
+  .kategorie {
+    padding: 16px;
+  }
+}
+/* ===== Final touches ===== */
+/* Space at the bottom so the floating order button never covers the footer links */
+.fuss {
+  padding-bottom: 72px;
+}
+
+/* Map: no second frame around the map picture */
+figure.karte {
+  border: none;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  margin-bottom: 16px;
+}
+
+/* Phones: the header is taller here, so headings stop further down when you tap a menu link */
+@media (max-width: 600px) {
+  section[id],
+  .kategorie {
+    scroll-margin-top: 210px;
+  }
+}
+
+/* Very small phones: menu must not be wider than the screen */
+.gerichte-liste {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 900px) {
+  .gerichte-liste {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.gericht-text strong {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 400px) {
+  .kategorie {
+    padding: 16px;
+  }
 }
